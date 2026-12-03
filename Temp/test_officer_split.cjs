@@ -18,7 +18,7 @@ let pass=true;function ck(n,c){if(!c){console.log('FAIL:',n);pass=false;}else co
 
 const L=t.DEFAULT_LIB;
 const details=L.filter(x=>x.group==='合规官 · 包含服务明细');
-ck('LIB_KEY v7',t.LIB_KEY==='cross_quote_lib_v7');
+ck('LIB_KEY v8',t.LIB_KEY==='cross_quote_lib_v8');
 ck('6 detail items in lib',details.length===6);
 ck('detail ids s1-s6',JSON.stringify(details.map(x=>x.id))==='["officer_s1","officer_s2","officer_s3","officer_s4","officer_s5","officer_s6"]');
 ck('all detail price=0',details.every(x=>x.price===0));
@@ -39,7 +39,7 @@ ck('total 7 items after select',t.getState().items.length===7);
 // 明细项不计价
 let items=t.getItems();
 ck('details are 包含服务 (price 0)',t.OFFICER_DETAIL_IDS.every(id=>{const it=items.find(x=>x.libId===id);return it&&it.price===0&&it.line===0;}));
-ck('pkg annual price 12000',(()=>{const it=items.find(x=>x.libId==='officer_300_500');return it&&it.price===12000&&it.unit==='年';})());
+ck('pkg annual price 32000',(()=>{const it=items.find(x=>x.libId==='officer_300_500');return it&&it.price===32000&&it.unit==='年';})());
 
 // 取消档 → 6 项自动移除
 t.toggleSvc('officer_300_500',false);

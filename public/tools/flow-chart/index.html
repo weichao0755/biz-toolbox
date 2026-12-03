@@ -73,7 +73,7 @@
   .edge svg{width:100%;height:100%;overflow:visible}
   .edge .elabel{position:absolute;font-size:11.5px;color:#7a6a52;white-space:nowrap;transform:translate(-50%,-50%);background:rgba(255,254,251,.9);padding:0 3px}
   /* 注释框 */
-  .note{position:absolute;border:1px dashed #d9c9a8;background:#fffbf0;border-radius:8px;padding:9px 12px;font-size:12px;line-height:1.65;color:#6a5a42;white-space:pre-line}
+  .note{position:absolute;border:1px dashed #d9c9a8;background:#fffbf0;border-radius:8px;padding:8px 11px;font-size:11px;line-height:1.5;color:#6a5a42;white-space:pre-line}
   .note b{color:#8a5a15;display:block;margin-bottom:2px;font-size:12.5px}
   .note.green{background:#f2f8ef;border-color:#bcd8b4;color:#3f6238}
   .sheet-ft{padding:10px 40px 18px;border-top:1px solid #ece3d6;display:flex;justify-content:space-between;font-size:12px;color:#9a8a72}
@@ -200,19 +200,26 @@ function edgePath(a,b,kind,pathType){
 /* ===== 连线渲染（一张总 SVG：defs + 线 + 标签，箭头可靠、标签避让节点） ===== */
 function labelColor(flow){ return flow?flowColor(flow):'#7a6a52'; }
 /* 检测标签中心是否落在任一节点框内（含内边距），是则上下挪出 */
-function avoidNodes(nodes,lx,ly,halfW){
-  /* 按标签矩形（不只是中心点）检测与节点框相交，整块挪到节点上方或下方 */
-  var pad=5, hh=10;
+function avoidNodes(nodes,notes,lx,ly,halfW){
+  /* 按标签矩形检测与「节点框 + 注释框」相交，整块挪到障碍框上方或下方 */
+  var pad=8, hh=14;   /* 留余量避免标签贴着框边 */
   halfW=halfW||20;
-  for(var pass=0;pass<8;pass++){
+  /* 注释框按文字量估算真实高度（min-height 会被内容撑高），避免标签压在溢出文字上 */
+  var boxes=nodes.slice();
+  (notes||[]).forEach(function(n){
+    var lines=String(n.text||'').split('\n').length + (n.label?1:0);
+    var estH=Math.max(n.h||0, 16+lines*17);
+    boxes.push({x:n.x,y:n.y,w:n.w,h:estH});
+  });
+  for(var pass=0;pass<10;pass++){
     var hit=null;
-    for(var i=0;i<nodes.length;i++){
-      var n=nodes[i];
+    for(var i=0;i<boxes.length;i++){
+      var n=boxes[i];
       if(lx+halfW> n.x-pad && lx-halfW< n.x+n.w+pad && ly+hh> n.y-pad && ly-hh< n.y+n.h+pad){ hit=n; break; }
     }
     if(!hit) break;
-    var above=hit.y-pad-(ly+hh);        /* 挪到框上方所需位移 */
-    var below=(hit.y+hit.h+pad)-(ly-hh);/* 挪到框下方所需位移 */
+    var above=hit.y-pad-(ly+hh);
+    var below=(hit.y+hit.h+pad)-(ly-hh);
     if(above>=12 && (below<12 || above<=below)) ly+=above;
     else ly+=below;
     if(ly<14) ly=hit.y+hit.h+pad+hh+4;
@@ -261,14 +268,14 @@ function wirePath(a,b,e){
   lx=(cx1+cx2)/2; ly=glane-8;
   return {d:d,lx:lx,ly:ly};
 }
-function renderWires(d,nodes){
+function renderWires(d,nodes,notes){
   var parts=[];
   parts.push('<svg class="wires" viewBox="0 0 1400 740" preserveAspectRatio="none">');
   parts.push('<defs>');
-  parts.push('<marker id="wtrunk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8a7a62"/></marker>');
+  parts.push('<marker id="wtrunk" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="11" markerHeight="11" orient="auto"><path d="M0 0 L10 5 L0 10 L3 5 z" fill="#8a7a62" stroke="#fffefb" stroke-width="1"/></marker>');
   FlowData.FLOW_ORDER.forEach(function(f){
     if(!FLOW_ON[f]) return;
-    parts.push('<marker id="w'+f+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="'+flowColor(f)+'"/></marker>');
+    parts.push('<marker id="w'+f+'" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="11" markerHeight="11" orient="auto"><path d="M0 0 L10 5 L0 10 L3 5 z" fill="'+flowColor(f)+'" stroke="#fffefb" stroke-width="1"/></marker>');
   });
   parts.push('</defs>');
   /* 先画线（按流分层：主干 → 货物流 → 资金流 → 票据流） */
@@ -283,7 +290,7 @@ function renderWires(d,nodes){
       var col=f?flowColor(f):'#8a7a62';
       var dash=f?FlowData.FLOW_DEFS[f].dash:'none';
       var marker=f?'url(#w'+f+')':'url(#wtrunk)';
-      parts.push('<path d="'+p.d+'" fill="none" stroke="'+col+'" stroke-width="'+(f?2.2:2)+'" stroke-dasharray="'+dash+'" marker-end="'+marker+'"/>');
+      parts.push('<path d="'+p.d+'" fill="none" stroke="'+col+'" stroke-width="'+(f?2.6:2.4)+'" stroke-dasharray="'+dash+'" marker-end="'+marker+'"/>');
     });
   });
   parts.push('</svg>');
@@ -297,7 +304,7 @@ function renderWires(d,nodes){
     var p=wirePath(a,b,e);
     var col=labelColor(e.flow);
     var wpx=String(e.label).length*12+12;
-    var ly=avoidNodes(nodes,p.lx,p.ly,wpx/2+2);
+    var ly=avoidNodes(nodes,notes,p.lx,p.ly,wpx/2+2);
     lp.push('<rect x="'+(p.lx-wpx/2)+'" y="'+(ly-10)+'" width="'+wpx+'" height="18" rx="3" fill="#fffefb" opacity="0.94"/>');
     lp.push('<text x="'+p.lx+'" y="'+(ly+3)+'" text-anchor="middle" font-size="11.5" fill="'+col+'" font-family="Microsoft YaHei, sans-serif">'+esc(e.label)+'</text>');
   });
@@ -440,7 +447,7 @@ function render(){
   var d=isUserMode()?FlowData.fillCustomUser(USER_DATA):((mode.charAt(0)==='m'&&FlowData.fillCustom)?FlowData.fillCustom(mode):FlowData.fillMode(mode));
   var modeName=d.mode.name;
   var map={};d.nodes.forEach(function(n){map[n.id]=n;});
-  var wires=renderWires(d,d.nodes);
+  var wires=renderWires(d,d.nodes,d.notes);
   var nh='';
   d.notes.forEach(function(n){
     nh+='<div class="note '+(n.id==='third'?'green':'')+'" style="left:'+n.x+'px;top:'+n.y+'px;width:'+n.w+'px;min-height:'+n.h+'px">'

@@ -88,6 +88,10 @@ ck('switch back to saiwei restores 14 nodes',(h.match(/class="node/g)||[]).lengt
 // 4c) 三条流开关：默认全亮；关闭某流线数减少且颜色消失；全关只剩主干
 ck('FLOW_ON default all true',t.FLOW_ON&&t.FLOW_ON.goods&&t.FLOW_ON.fund&&t.FLOW_ON.invoice);
 ck('form has no cid/platform inputs',html.indexOf('id="cid"')<0&&html.indexOf('id="platform"')<0&&html.indexOf('客户名称')<0&&html.indexOf('主营平台')<0);
+
+ck('arrow markers enlarged',html.indexOf('markerWidth="11"')>=0&&html.indexOf('refX="6"')>=0);
+ck('note font tightened',html.indexOf('font-size:11px;line-height:1.5')>=0);
+ck('avoid checks notes too',html.indexOf('function avoidNodes(nodes,notes')>=0&&html.indexOf('renderWires(d,d.nodes,d.notes)')>=0);
 ck('3 flow buttons rendered',(els.flowToggles.innerHTML.match(/class="flow-btn/g)||[]).length===3);
 ck('3 colors distinct',new Set(['#2d7fb8','#c0392b','#b8860b']).size===3);
 t.toggleFlow('goods'); h=els.sheet.innerHTML;
