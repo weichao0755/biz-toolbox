@@ -18,7 +18,7 @@ let pass=true;function ck(n,c){if(!c){console.log('FAIL:',n);pass=false;}else co
 
 const L=t.DEFAULT_LIB;
 const details=L.filter(x=>x.group==='合规官 · 包含服务明细');
-ck('LIB_KEY v8',t.LIB_KEY==='cross_quote_lib_v8');
+ck('LIB_KEY v9',t.LIB_KEY==='cross_quote_lib_v9');
 ck('6 detail items in lib',details.length===6);
 ck('detail ids s1-s6',JSON.stringify(details.map(x=>x.id))==='["officer_s1","officer_s2","officer_s3","officer_s4","officer_s5","officer_s6"]');
 ck('all detail price=0',details.every(x=>x.price===0));

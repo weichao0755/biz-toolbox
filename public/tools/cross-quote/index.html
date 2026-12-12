@@ -483,7 +483,7 @@
 /* ============ 常量 ============ */
 const LS_KEY = 'cross_quote_data_v1'
 const REC_KEY = 'cross_quote_records_v1'
-const LIB_KEY = 'cross_quote_lib_v8'   /* v8：合规官6档价格改为公司最新报价表(底价12888~48888/标准售价15000~60000+明细单主体5388/6888); 底价存basePrice仅内部参考, 对外只显示price标准售价 */
+const LIB_KEY = 'cross_quote_lib_v9'   /* v9：彻底移除底价——desc不再写任何底价, 删除basePrice字段; 迁移清洗存量草稿/历史快照里被污染的描述(底价绝不能出现在给客户的报价单) */
 const AGENCY_NAME = '深圳市金米启航企业服务有限公司'
 const AGENCY_PHONE = '0755-00000000'
 function agencyName(){
@@ -494,13 +494,13 @@ const REC_LIMIT = 30
 
 /* ============ 跨境价目库（价格取自公司《跨境电商SOP流程梳理》与《客户标准问答库》） ============ */
 const DEFAULT_LIB = [
-  /* ===== 一、金米合规官 · 记账报税（按年流水分档；price=对外标准售价，basePrice=内部底价仅参考） ===== */
-  { id:'officer_0_100', group:'金米合规官 · 记账报税', name:'记账报税（跨境电商合规官）· 1年 + 年流水500万内（2家主体+10个站点内）', desc:'标准售价 15000 元/年（内部底价 12888）。多一个主体加收 3000。'+'跨境合规官定制服务：首次账务规则梳理 + 会计管理 + 税务风险管控 + 动态纳税规划 + 出口退税全流程陪伴 + 合规咨询', price:15000, basePrice:12888, unit:'年' },
-  { id:'officer_100_300', group:'金米合规官 · 记账报税', name:'记账报税（跨境电商合规官）· 1年 + 年流水500-1000万（2家主体+15个站点内）', desc:'标准售价 24000 元/年（内部底价 19888）。多一个主体加收 3000。'+'跨境合规官定制服务：首次账务规则梳理 + 会计管理 + 税务风险管控 + 动态纳税规划 + 出口退税全流程陪伴 + 合规咨询', price:24000, basePrice:19888, unit:'年' },
-  { id:'officer_300_500', group:'金米合规官 · 记账报税', name:'记账报税（跨境电商合规官）· 1年 + 年流水1000-2000万（3家主体+20个站点内）', desc:'标准售价 32000 元/年（内部底价 28888）。多一个主体加收 3000。'+'跨境合规官定制服务：首次账务规则梳理 + 会计管理 + 税务风险管控 + 动态纳税规划 + 出口退税全流程陪伴 + 合规咨询', price:32000, basePrice:28888, unit:'年' },
-  { id:'officer_500_1000', group:'金米合规官 · 记账报税', name:'记账报税（跨境电商合规官）· 1年 + 年流水2000-3000万（3家主体+25个站点内）', desc:'标准售价 40000 元/年（内部底价 36888）。多一个主体加收 3000。'+'跨境合规官定制服务：首次账务规则梳理 + 会计管理 + 税务风险管控 + 动态纳税规划 + 出口退税全流程陪伴 + 合规咨询', price:40000, basePrice:36888, unit:'年' },
-  { id:'officer_1000_1500', group:'金米合规官 · 记账报税', name:'记账报税（跨境电商合规官）· 1年 + 年流水3000-5000万（5家主体+25个站点内）', desc:'标准售价 60000 元/年（内部底价 48888）。多一个主体加收 3000。'+'跨境合规官定制服务：首次账务规则梳理 + 会计管理 + 税务风险管控 + 动态纳税规划 + 出口退税全流程陪伴 + 合规咨询', price:60000, basePrice:48888, unit:'年' },
-  { id:'officer_1500_2000', group:'金米合规官 · 记账报税', name:'记账报税（跨境电商明细）· 1年 + 年流水150万内（单主体）', desc:'标准售价 6888 元/年（内部底价 5388）。无额外主体。'+'跨境合规官定制服务：首次账务规则梳理 + 会计管理 + 税务风险管控 + 动态纳税规划 + 出口退税全流程陪伴 + 合规咨询', price:6888, basePrice:5388, unit:'年' },
+  /* ===== 一、金米合规官 · 记账报税（按年流水分档；price=对外售价，描述里绝不出现内部底价） ===== */
+  { id:'officer_0_100', group:'金米合规官 · 记账报税', name:'记账报税（跨境电商合规官）· 1年 + 年流水500万内（2家主体+10个站点内）', desc:'多一个主体加收 3000。跨境合规官定制服务：首次账务规则梳理 + 会计管理 + 税务风险管控 + 动态纳税规划 + 出口退税全流程陪伴 + 合规咨询', price:15000, unit:'年' },
+  { id:'officer_100_300', group:'金米合规官 · 记账报税', name:'记账报税（跨境电商合规官）· 1年 + 年流水500-1000万（2家主体+15个站点内）', desc:'多一个主体加收 3000。跨境合规官定制服务：首次账务规则梳理 + 会计管理 + 税务风险管控 + 动态纳税规划 + 出口退税全流程陪伴 + 合规咨询', price:24000, unit:'年' },
+  { id:'officer_300_500', group:'金米合规官 · 记账报税', name:'记账报税（跨境电商合规官）· 1年 + 年流水1000-2000万（3家主体+20个站点内）', desc:'多一个主体加收 3000。跨境合规官定制服务：首次账务规则梳理 + 会计管理 + 税务风险管控 + 动态纳税规划 + 出口退税全流程陪伴 + 合规咨询', price:32000, unit:'年' },
+  { id:'officer_500_1000', group:'金米合规官 · 记账报税', name:'记账报税（跨境电商合规官）· 1年 + 年流水2000-3000万（3家主体+25个站点内）', desc:'多一个主体加收 3000。跨境合规官定制服务：首次账务规则梳理 + 会计管理 + 税务风险管控 + 动态纳税规划 + 出口退税全流程陪伴 + 合规咨询', price:40000, unit:'年' },
+  { id:'officer_1000_1500', group:'金米合规官 · 记账报税', name:'记账报税（跨境电商合规官）· 1年 + 年流水3000-5000万（5家主体+25个站点内）', desc:'多一个主体加收 3000。跨境合规官定制服务：首次账务规则梳理 + 会计管理 + 税务风险管控 + 动态纳税规划 + 出口退税全流程陪伴 + 合规咨询', price:60000, unit:'年' },
+  { id:'officer_1500_2000', group:'金米合规官 · 记账报税', name:'记账报税（跨境电商明细）· 1年 + 年流水150万内（单主体）', desc:'无额外主体。跨境合规官定制服务：首次账务规则梳理 + 会计管理 + 税务风险管控 + 动态纳税规划 + 出口退税全流程陪伴 + 合规咨询', price:6888, unit:'年' },
 
   /* ===== 合规官包含服务明细（6项，从原描述拆出；price=0 显示【包含服务】，选合规官档自动带上） ===== */
   { id:'officer_s1', group:'合规官 · 包含服务明细', name:'首次账务规则梳理', desc:'账务梳理与账号 + 出口模式选择与流程 / 记账规则', price:0, unit:'项' },
@@ -603,10 +603,23 @@ function pruneItems(items){
     return ok.has(id) || id.charAt(0)==='c'   // c 开头 = 用户自定义项，保留
   })
 }
+/* 底价清洗：给客户的报价单绝不能出现「底价」字样；清洗老草稿/历史快照里被污染的 desc */
+function stripBasePriceInDesc(s){
+  if(!s||typeof s!=='object') return s
+  if(Array.isArray(s.items)) s.items.forEach(function(it){
+    if(it && typeof it.desc==='string'){
+      it.desc=it.desc.replace(/标准售价\s*\d+\s*元\/年（内部底价\s*\d+）[。.]/g,'')
+                    .replace(/内部底价[：:]?\s*\d+/g,'');
+    }
+  })
+  if(!Array.isArray(s.items)) return s
+  return s
+}
 function pruneState(s){
   if(!s||typeof s!=='object') return s
   const kept=pruneItems(s.items)
   if(!Array.isArray(s.items)||kept.length!==s.items.length) s.items=kept
+  stripBasePriceInDesc(s)
   return s
 }
 function migrateOldItems(){
@@ -618,7 +631,7 @@ function migrateOldItems(){
   state.items.forEach(function(it){
     if(!it || String(it.libId||'').indexOf('officer_')!==0) return
     const l=lib.find(function(x){return x.id===it.libId;})
-    if(l && Number(it.price)!==Number(l.price)){
+    if(l && (Number(it.price)!==Number(l.price) || /底价|basePrice/.test(String(it.desc||'')))){
       it.name=l.name; it.desc=l.desc; it.unit=l.unit; it.price=l.price; it.line=(Number(it.qty)||1)*l.price; refreshed++
     }
   })

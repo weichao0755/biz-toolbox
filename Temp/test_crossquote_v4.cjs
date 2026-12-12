@@ -19,7 +19,7 @@ const t=sb.__t;
 let pass=true;function ck(n,c){if(!c){console.log('FAIL:',n);pass=false;}else console.log('ok  :',n);}
 
 // 1) LIB_KEY v5：合规官体系 + 星级账恢复并存
-ck('LIB_KEY is v8',t.LIB_KEY==='cross_quote_lib_v8');
+ck('LIB_KEY is v9',t.LIB_KEY==='cross_quote_lib_v9');
 const L=t.DEFAULT_LIB;
 ck('lib has 26 entries (20+6 包含明细)',L.length===26);
 
@@ -54,14 +54,14 @@ const all=JSON.stringify(L)+html;
 const libJson=JSON.stringify(L);
 ck('old star packages all removed',libJson.indexOf('pkg4888')<0&&libJson.indexOf('星级账套餐')<0&&libJson.indexOf('6888')>=0&&libJson.indexOf('10888')<0&&libJson.indexOf('14888')<0);
 ck('only new groups remain',['金米合规官 · 记账报税','配套服务','专项收费'].every(g=>L.some(x=>x.group===g)) && !L.some(x=>x.group.indexOf('星级账')>=0));
-// 最新报价表：对外标准售价 + 内部底价 basePrice
+// 最新报价表：仅对外售价，描述无底价 basePrice
 const years=[15000,24000,32000,40000,60000,6888], bases=[12888,19888,28888,36888,48888,5388];
 const officers=L.filter(x=>x.group==='金米合规官 · 记账报税');
 ck('officer standard prices match quote sheet',JSON.stringify(officers.map(x=>x.price))===JSON.stringify(years));
-ck('officer base prices stored internally',JSON.stringify(officers.map(x=>x.basePrice))===JSON.stringify(bases));
+ck('officer has NO basePrice field',officers.every(x=>x.basePrice===undefined));
 ck('officer unit is 年',officers.every(x=>x.unit==='年'));
 ck('officer names show 年流水',officers.every(x=>x.name.indexOf('年流水')>=0));
-ck('officer desc shows 标准售价',officers.every(x=>x.desc.indexOf('标准售价')>=0));
+ck('officer desc has NO 底价/售价字样',officers.every(x=>!/底价|售价|内部/.test(x.desc)));
 ck('officer desc NO 按月报价按年收费 phrase',officers.every(x=>x.desc.indexOf('按月报价、按年收费')<0));
 
 // 6) 推荐逻辑：按营收落 6 档
@@ -80,7 +80,7 @@ t.setBiz({flow:'400',entity:'general'});
 ck('entity no longer affects tier',t.pkgReco().id==='officer_0_100');
 
 // 7) loadLib 空存储返回 v5 默认库（合规官 + 星级账并存）
-ck('loadLib returns v8 defaults',(()=>{const l=t.loadLib();return l.length===26&&l[0].group==='金米合规官 · 记账报税'&&l.filter(x=>x.group==='合规官 · 包含服务明细').length===6&&!l.some(x=>x.group.indexOf('星级账')>=0);})());
+ck('loadLib returns v9 defaults',(()=>{const l=t.loadLib();return l.length===26&&l[0].group==='金米合规官 · 记账报税'&&l.filter(x=>x.group==='合规官 · 包含服务明细').length===6&&!l.some(x=>x.group.indexOf('星级账')>=0);})());
 
 // 分组顺序：合规官档 → 包含服务明细 → 配套服务 → 专项收费（老板要求明细放配套服务之前）
 const gOrder=[];L.forEach(x=>{if(gOrder[gOrder.length-1]!==x.group)gOrder.push(x.group)});
